@@ -360,7 +360,7 @@ def handle_submit_answer(data):
         # Tell the other player that this player finished
         emit('player_finished', {
             'player_name': player['name']
-        }, room=room_code)
+        }, room=room_code, include_self=False)
         
         # Check if both players finished
         finished_players = [p for p in room['players'] if p['finished']]
@@ -425,7 +425,7 @@ def handle_player_timeout(data):
     emit('player_finished', {
         'player_name': player['name'],
         'reason': 'timeout'
-    }, room=room_code)
+    }, room=room_code, include_self=False)
     
     # Check if both players finished
     finished_players = [p for p in room['players'] if p['finished']]

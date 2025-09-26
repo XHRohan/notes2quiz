@@ -464,32 +464,32 @@ header p {
 
 /* Race Track Styles */
 .race-track {
-    margin: 20px 0;
-    padding: 20px;
+    margin: 15px 0;
+    padding: 15px;
     background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .race-lane {
-    margin: 15px 0;
+    margin: 8px 0;
     position: relative;
 }
 
 .player-info {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     color: white;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 500;
 }
 
 .race-path {
     position: relative;
-    height: 40px;
+    height: 25px;
     background: linear-gradient(90deg, #4a5568 0%, #2d3748 100%);
-    border-radius: 20px;
-    border: 2px solid #667eea;
+    border-radius: 12px;
+    border: 1px solid #667eea;
     overflow: hidden;
 }
 
@@ -498,17 +498,17 @@ header p {
     left: 0%;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 24px;
-    transition: left 0.5s ease-in-out;
+    font-size: 16px;
+    transition: left 0.3s ease-in-out;
     z-index: 2;
 }
 
 .finish-line {
     position: absolute;
-    right: 5px;
+    right: 3px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 20px;
+    font-size: 14px;
     z-index: 1;
 }
 

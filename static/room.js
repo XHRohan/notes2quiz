@@ -162,87 +162,113 @@ function displayDetailedResults(data) {
     const p1 = data.player1;
     const p2 = data.player2;
     const quizData = data.quiz;
-    
-    // Winner announcement and score
-    winnerText.textContent = `Winner: ${data.winner}`;
-    document.getElementById('final-score-display').textContent = `${p1.score} - ${p2.score}`;
-    
+
+    // Determine which player is "me" and which is "opponent"
+    let myData, opponentData;
+    if (p1.name === playerName) {
+        myData = p1;
+        opponentData = p2;
+    } else {
+        myData = p2;
+        opponentData = p1;
+    }
+
+    // Winner announcement and score (always show my score first)
+    const isWinner = data.winner === playerName;
+    winnerText.textContent = isWinner ? `Winner: You!` : `Winner: ${data.winner}`;
+    document.getElementById('final-score-display').textContent = `${myData.score} - ${opponentData.score}`;
+
+    // Update victory message and theme based on win/loss
+    const victoryMessage = document.querySelector('.victory-message');
+    const winnerPodium = document.querySelector('.winner-podium');
+    const trophy = document.querySelector('.trophy');
+
+    if (isWinner) {
+        victoryMessage.textContent = 'Congratulations on your victory!';
+        winnerPodium.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        trophy.textContent = '🏆';
+    } else {
+        victoryMessage.textContent = 'Better luck next time! Keep practicing to improve.';
+        winnerPodium.style.background = 'linear-gradient(135deg, #e53e3e 0%, #fc8181 100%)';
+        trophy.textContent = '😔';
+    }
+
     // Calculate additional stats
-    const p1Accuracy = Math.round((p1.score / totalQuestions) * 100);
-    const p2Accuracy = Math.round((p2.score / totalQuestions) * 100);
-    const p1AvgSpeed = (p1.time / totalQuestions).toFixed(1);
-    const p2AvgSpeed = (p2.time / totalQuestions).toFixed(1);
-    
+    const myAccuracy = Math.round((myData.score / totalQuestions) * 100);
+    const opponentAccuracy = Math.round((opponentData.score / totalQuestions) * 100);
+    const myAvgSpeed = (myData.time / totalQuestions).toFixed(1);
+    const opponentAvgSpeed = (opponentData.time / totalQuestions).toFixed(1);
+
     // Calculate streaks from actual answers
-    const p1Streak = calculateStreak(p1.answers);
-    const p2Streak = calculateStreak(p2.answers);
-    
-    // Update player cards
-    document.getElementById('player1-name').textContent = p1.name;
-    document.getElementById('player1-score').textContent = p1.score;
-    document.getElementById('player1-time').textContent = p1.time;
-    document.getElementById('player1-accuracy').textContent = p1Accuracy;
-    document.getElementById('player1-avg-speed').textContent = p1AvgSpeed;
-    document.getElementById('player1-streak').textContent = p1Streak;
-    
-    document.getElementById('player2-name').textContent = p2.name;
-    document.getElementById('player2-score').textContent = p2.score;
-    document.getElementById('player2-time').textContent = p2.time;
-    document.getElementById('player2-accuracy').textContent = p2Accuracy;
-    document.getElementById('player2-avg-speed').textContent = p2AvgSpeed;
-    document.getElementById('player2-streak').textContent = p2Streak;
-    
-    // Update winner styling
-    const p1Card = document.getElementById('player1-card');
-    const p2Card = document.getElementById('player2-card');
-    
-    if (data.winner === p1.name) {
-        p1Card.classList.add('winner');
-        p2Card.classList.remove('winner');
+    const myStreak = calculateStreak(myData.answers);
+    const opponentStreak = calculateStreak(opponentData.answers);
+
+    // Update player cards (player1 = me, player2 = opponent)
+    document.getElementById('player1-name').textContent = `${myData.name} (You)`;
+    document.getElementById('player1-score').textContent = myData.score;
+    document.getElementById('player1-time').textContent = myData.time;
+    document.getElementById('player1-accuracy').textContent = myAccuracy;
+    document.getElementById('player1-avg-speed').textContent = myAvgSpeed;
+    document.getElementById('player1-streak').textContent = myStreak;
+
+    document.getElementById('player2-name').textContent = opponentData.name;
+    document.getElementById('player2-score').textContent = opponentData.score;
+    document.getElementById('player2-time').textContent = opponentData.time;
+    document.getElementById('player2-accuracy').textContent = opponentAccuracy;
+    document.getElementById('player2-avg-speed').textContent = opponentAvgSpeed;
+    document.getElementById('player2-streak').textContent = opponentStreak;
+
+    // Update winner styling (player1 = me, player2 = opponent)
+    const myCard = document.getElementById('player1-card');
+    const opponentCard = document.getElementById('player2-card');
+
+    if (isWinner) {
+        myCard.classList.add('winner');
+        opponentCard.classList.remove('winner');
         document.querySelector('#player1-card .player-rank').textContent = '1st Place';
         document.querySelector('#player2-card .player-rank').textContent = '2nd Place';
         document.querySelector('#player1-card .player-medal').textContent = '🥇';
         document.querySelector('#player2-card .player-medal').textContent = '🥈';
     } else {
-        p2Card.classList.add('winner');
-        p1Card.classList.remove('winner');
+        opponentCard.classList.add('winner');
+        myCard.classList.remove('winner');
         document.querySelector('#player1-card .player-rank').textContent = '2nd Place';
         document.querySelector('#player2-card .player-rank').textContent = '1st Place';
         document.querySelector('#player1-card .player-medal').textContent = '🥈';
         document.querySelector('#player2-card .player-medal').textContent = '🥇';
     }
-    
+
     // Update overview stats
-    const fastestTime = Math.min(parseFloat(p1AvgSpeed), parseFloat(p2AvgSpeed));
-    const bestAccuracy = Math.max(p1Accuracy, p2Accuracy);
-    const bestStreak = Math.max(p1Streak, p2Streak);
-    const avgResponse = ((parseFloat(p1AvgSpeed) + parseFloat(p2AvgSpeed)) / 2).toFixed(1);
-    
+    const fastestTime = Math.min(parseFloat(myAvgSpeed), parseFloat(opponentAvgSpeed));
+    const bestAccuracy = Math.max(myAccuracy, opponentAccuracy);
+    const bestStreak = Math.max(myStreak, opponentStreak);
+    const avgResponse = ((parseFloat(myAvgSpeed) + parseFloat(opponentAvgSpeed)) / 2).toFixed(1);
+
     // Find fastest question (mock for now, could be enhanced)
     const fastestQuestionNum = Math.floor(Math.random() * totalQuestions) + 1;
     document.getElementById('fastest-question').textContent = `Q${fastestQuestionNum} - ${fastestTime}s`;
     document.getElementById('accuracy-rate').textContent = `${bestAccuracy}%`;
     document.getElementById('best-streak').textContent = `${bestStreak} in a row`;
     document.getElementById('avg-response').textContent = `${avgResponse}s`;
-    
+
     // Update legends
-    document.getElementById('legend-player1').textContent = p1.name;
-    document.getElementById('legend-player2').textContent = p2.name;
-    
+    document.getElementById('legend-player1').textContent = `${myData.name} (You)`;
+    document.getElementById('legend-player2').textContent = opponentData.name;
+
     // Generate performance chart
-    generatePerformanceChart(p1, p2);
-    
+    generatePerformanceChart(myData, opponentData);
+
     // Generate question breakdown with real data
-    generateQuestionBreakdown(p1, p2, quizData);
+    generateQuestionBreakdown(myData, opponentData, quizData);
 }
 
 // Calculate longest streak of correct answers
 function calculateStreak(answers) {
     if (!answers || answers.length === 0) return 0;
-    
+
     let maxStreak = 0;
     let currentStreak = 0;
-    
+
     for (let answer of answers) {
         if (answer.is_correct) {
             currentStreak++;
@@ -251,7 +277,7 @@ function calculateStreak(answers) {
             currentStreak = 0;
         }
     }
-    
+
     return maxStreak;
 }
 
@@ -259,7 +285,7 @@ function calculateStreak(answers) {
 function generatePerformanceChart(p1, p2) {
     const chartContainer = document.getElementById('performance-chart');
     chartContainer.innerHTML = '';
-    
+
     const chartHTML = `
         <div style="display: flex; justify-content: space-between; align-items: end; height: 150px; padding: 20px;">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
@@ -280,58 +306,58 @@ function generatePerformanceChart(p1, p2) {
             </div>
         </div>
     `;
-    
+
     chartContainer.innerHTML = chartHTML;
 }
 
 // Generate question breakdown with real data
-function generateQuestionBreakdown(p1, p2, quizData) {
+function generateQuestionBreakdown(myData, opponentData, quizData) {
     const breakdownContainer = document.getElementById('question-breakdown');
     breakdownContainer.innerHTML = '';
-    
+
     // Create a map of answers by question index for easy lookup
-    const p1AnswerMap = {};
-    const p2AnswerMap = {};
-    
-    if (p1.answers) {
-        p1.answers.forEach(answer => {
-            p1AnswerMap[answer.question] = answer;
+    const myAnswerMap = {};
+    const opponentAnswerMap = {};
+
+    if (myData.answers) {
+        myData.answers.forEach(answer => {
+            myAnswerMap[answer.question] = answer;
         });
     }
-    
-    if (p2.answers) {
-        p2.answers.forEach(answer => {
-            p2AnswerMap[answer.question] = answer;
+
+    if (opponentData.answers) {
+        opponentData.answers.forEach(answer => {
+            opponentAnswerMap[answer.question] = answer;
         });
     }
-    
+
     for (let i = 0; i < totalQuestions; i++) {
-        const p1Answer = p1AnswerMap[i];
-        const p2Answer = p2AnswerMap[i];
-        
-        const p1Correct = p1Answer ? p1Answer.is_correct : false;
-        const p2Correct = p2Answer ? p2Answer.is_correct : false;
-        
+        const myAnswer = myAnswerMap[i];
+        const opponentAnswer = opponentAnswerMap[i];
+
+        const myCorrect = myAnswer ? myAnswer.is_correct : false;
+        const opponentCorrect = opponentAnswer ? opponentAnswer.is_correct : false;
+
         const questionHTML = `
             <div class="question-item">
                 <div class="question-number">Q${i + 1}</div>
                 <div class="question-results">
                     <div class="player-answer">
-                        <span>${p1.name}:</span>
-                        <div class="answer-status ${p1Correct ? 'correct' : 'incorrect'}">
-                            ${p1Correct ? '✓' : '✗'}
+                        <span>${myData.name} (You):</span>
+                        <div class="answer-status ${myCorrect ? 'correct' : 'incorrect'}">
+                            ${myCorrect ? '✓' : '✗'}
                         </div>
                     </div>
                     <div class="player-answer">
-                        <span>${p2.name}:</span>
-                        <div class="answer-status ${p2Correct ? 'correct' : 'incorrect'}">
-                            ${p2Correct ? '✓' : '✗'}
+                        <span>${opponentData.name}:</span>
+                        <div class="answer-status ${opponentCorrect ? 'correct' : 'incorrect'}">
+                            ${opponentCorrect ? '✓' : '✗'}
                         </div>
                     </div>
                 </div>
             </div>
         `;
-        
+
         breakdownContainer.innerHTML += questionHTML;
     }
 }
@@ -342,7 +368,7 @@ socket.on('player_left', function (data) {
 });
 
 // Add share results functionality
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const shareBtn = document.getElementById('share-results-btn');
     if (shareBtn) {
         shareBtn.addEventListener('click', shareResults);
@@ -355,9 +381,9 @@ function shareResults() {
     const p1Score = document.getElementById('player1-score').textContent;
     const p2Name = document.getElementById('player2-name').textContent;
     const p2Score = document.getElementById('player2-score').textContent;
-    
+
     const shareText = `🏁 Quiz Race Results!\n\n${winnerName}\n\n${p1Name}: ${p1Score}/10\n${p2Name}: ${p2Score}/10\n\nChallenge me to a quiz battle!`;
-    
+
     if (navigator.share) {
         navigator.share({
             title: 'Quiz Race Results',
@@ -482,7 +508,7 @@ function selectAnswer(selectedIndex) {
 // Move to next question
 function nextQuestion() {
     const selectedAnswer = parseInt(nextBtn.dataset.selectedAnswer);
-    
+
     // Track our answer for results
     if (quiz[currentQuestion]) {
         const isCorrect = selectedAnswer === quiz[currentQuestion].correct;
@@ -520,8 +546,15 @@ function finishQuiz() {
         nextBtn.style.display = 'none';
     }
 
-    // Update final progress
-    updateRaceProgress();
+    // Move only MY racecar to the finish line (not opponent's)
+    if (player1Progress) {
+        player1Progress.textContent = `${totalQuestions}/${totalQuestions}`;
+    }
+
+    if (player1Racecar) {
+        // Move my car to the finish line (85% to leave room for finish flag)
+        player1Racecar.style.left = '85%';
+    }
 
     stopTotalTimer();
 }
