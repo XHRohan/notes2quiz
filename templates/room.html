@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Battle Room</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ Quiz Battle</h1>
+            <p>Room: <span id="room-code">{{ room_code }}</span></p>
+        </header>
+
+        <!-- Join Game Section -->
+        <div id="join-game-section" class="section">
+            <h2>Enter Your Name</h2>
+            <div class="join-form">
+                <input type="text" id="player-name-input" placeholder="Your name" maxlength="20">
+                <button id="join-game-btn" class="btn primary">Join Battle</button>
+            </div>
+        </div>
+
+        <!-- Waiting Section -->
+        <div id="waiting-section" class="section hidden">
+            <h2>⏳ Waiting for Players</h2>
+            <div class="waiting-info">
+                <p id="waiting-text">Waiting for another player to join...</p>
+                <div class="players-list" id="players-list"></div>
+            </div>
+        </div>
+
+        <!-- Game Section -->
+        <div id="game-section" class="section hidden">
+            <div class="race-header">
+                <h2>🏁 Quiz Race Battle</h2>
+                <div class="timer-container">
+                    <div class="timer" id="timer">5:00</div>
+                    <p>time left</p>
+                </div>
+            </div>
+
+            <!-- Race Track -->
+            <div class="race-track">
+                <div class="race-lane">
+                    <div class="player-info">
+                        <span id="player1-name-display">You</span>
+                        <span id="player1-progress">0/10</span>
+                    </div>
+                    <div class="race-path">
+                        <div class="racecar player1-racecar" id="player1-racecar">🏎️</div>
+                        <div class="finish-line">🏁</div>
+                    </div>
+                </div>
+
+                <div class="race-lane">
+                    <div class="player-info">
+                        <span id="player2-name-display">Opponent</span>
+                        <span id="player2-progress">0/10</span>
+                    </div>
+                    <div class="race-path">
+                        <div class="racecar player2-racecar" id="player2-racecar" style="transform: scaleX(-1);">🏎️
+                        </div>
+                        <div class="finish-line">🏁</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-header">
+                    <h3 id="question-counter">Question 1 of 10</h3>
+                    <div class="progress-bar">
+                        <div id="progress" class="progress-fill"></div>
+                    </div>
+                    <div id="opponent-status" class="opponent-status"></div>
+                </div>
+                <h3 id="question-text"></h3>
+                <div id="options-container" class="options-container"></div>
+                <button id="next-btn" class="btn primary" disabled>Next Question</button>
+            </div>
+        </div>
+
+        <!-- Game Over Section -->
+        <div id="game-over-section" class="section hidden">
+            <div class="battle-results-header">
+                <h2>🏆 Race Results</h2>
+                <div class="winner-podium">
+                    <div class="winner-announcement">
+                        <div class="trophy">🥇</div>
+                        <h3 id="winner-text">Winner: Player Name</h3>
+                        <div class="final-score">
+                            <span id="final-score-display">8 - 6</span>
+                        </div>
+                        <p class="victory-message">Congratulations on your victory!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Stats Dashboard -->
+            <div class="stats-dashboard">
+                <div class="stats-overview">
+                    <h3>📊 Battle Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">⚡</div>
+                            <div class="stat-info">
+                                <span class="stat-label">Fastest Lap</span>
+                                <span class="stat-value" id="fastest-question">Q3 - 2.1s</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-info">
+                                <span class="stat-label">Accuracy Rate</span>
+                                <span class="stat-value" id="accuracy-rate">85%</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🔥</div>
+                            <div class="stat-info">
+                                <span class="stat-label">Best Streak</span>
+                                <span class="stat-value" id="best-streak">5 in a row</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⏱️</div>
+                            <div class="stat-info">
+                                <span class="stat-label">Avg. Response</span>
+                                <span class="stat-value" id="avg-response">3.2s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player Comparison -->
+                <div class="player-comparison">
+                    <h3>👥 Head-to-Head Comparison</h3>
+                    <div class="comparison-cards">
+                        <div class="player-card winner" id="player1-card">
+                            <div class="player-header">
+                                <div class="player-avatar">🏎️</div>
+                                <div class="player-details">
+                                    <h4 id="player1-name">Player 1</h4>
+                                    <span class="player-rank">1st Place</span>
+                                </div>
+                                <div class="player-medal">🥇</div>
+                            </div>
+                            <div class="player-stats">
+                                <div class="stat-row">
+                                    <span class="stat-name">Final Score</span>
+                                    <span class="stat-number" id="player1-score">8</span>
+                                    <span class="stat-unit">/10</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Total Time</span>
+                                    <span class="stat-number" id="player1-time">45.2</span>
+                                    <span class="stat-unit">sec</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Accuracy</span>
+                                    <span class="stat-number" id="player1-accuracy">80</span>
+                                    <span class="stat-unit">%</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Avg Speed</span>
+                                    <span class="stat-number" id="player1-avg-speed">4.5</span>
+                                    <span class="stat-unit">s/q</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Best Streak</span>
+                                    <span class="stat-number" id="player1-streak">5</span>
+                                    <span class="stat-unit">correct</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="vs-divider">
+                            <div class="vs-circle">VS</div>
+                        </div>
+
+                        <div class="player-card" id="player2-card">
+                            <div class="player-header">
+                                <div class="player-avatar">🏎️</div>
+                                <div class="player-details">
+                                    <h4 id="player2-name">Player 2</h4>
+                                    <span class="player-rank">2nd Place</span>
+                                </div>
+                                <div class="player-medal">🥈</div>
+                            </div>
+                            <div class="player-stats">
+                                <div class="stat-row">
+                                    <span class="stat-name">Final Score</span>
+                                    <span class="stat-number" id="player2-score">6</span>
+                                    <span class="stat-unit">/10</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Total Time</span>
+                                    <span class="stat-number" id="player2-time">52.8</span>
+                                    <span class="stat-unit">sec</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Accuracy</span>
+                                    <span class="stat-number" id="player2-accuracy">60</span>
+                                    <span class="stat-unit">%</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Avg Speed</span>
+                                    <span class="stat-number" id="player2-avg-speed">5.3</span>
+                                    <span class="stat-unit">s/q</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-name">Best Streak</span>
+                                    <span class="stat-number" id="player2-streak">3</span>
+                                    <span class="stat-unit">correct</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Chart -->
+                <div class="performance-section">
+                    <h3>📈 Performance Timeline</h3>
+                    <div class="performance-chart">
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color player1-color"></div>
+                                <span id="legend-player1">Player 1</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color player2-color"></div>
+                                <span id="legend-player2">Player 2</span>
+                            </div>
+                        </div>
+                        <div class="chart-container" id="performance-chart">
+                            <!-- Performance bars will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Breakdown -->
+                <div class="question-breakdown">
+                    <h3>📝 Question-by-Question Analysis</h3>
+                    <div class="breakdown-container" id="question-breakdown">
+                        <!-- Question analysis will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="new-battle-btn" class="btn primary">🏁 New Race</button>
+                <button id="share-results-btn" class="btn secondary">📤 Share Results</button>
+            </div>
+        </div>""
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='room.js') }}"></script>
+</body>
+
+</html>
